@@ -6,7 +6,7 @@
 
   const $ = (s, el = document) => el.querySelector(s);
   const $$ = (s, el = document) => [...el.querySelectorAll(s)];
-  const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const reduced = false; // siempre animar aunque Windows tenga MinAnimate=0
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const slug = (t) => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
   const SITE = "https://v1nl4nd.com/";
@@ -14,92 +14,114 @@
 
   /* ---------------- DATA ---------------- */
   const EDU = [
-    { lvl: "LV.01", t: "Grado Medio", s: "Instalaciones de Telecomunicaciones", d: "Ciclo Formativo de Grado Medio en Instalaciones de Telecomunicaciones.", dur: "2 años" },
-    { lvl: "LV.02", t: "Grado Superior", s: "ASIR", d: "Administración de Sistemas Informáticos en Red. Enfoque en sistemas, redes y ciberseguridad.", dur: "2 años", now: true },
+    { lvl: "LV.01", t: "Grado Medio", s: "Instalaciones de Telecomunicaciones", d: "Ciclo Formativo de Grado Medio en Instalaciones de Telecomunicaciones. Graduado en 2023.", dur: "2021 – 2023" },
+    { lvl: "LV.02", t: "Grado Superior", s: "ASIR", d: "Administración de Sistemas Informáticos en Red (IES Valle del Miro). Enfoque en sistemas Linux/Windows, redes y ciberseguridad.", dur: "2024/25 – Actualidad", now: true },
   ];
 
   const EXP = [
-    { co: "Ocio Soluciones Informáticas", role: "Soporte técnico informático", d: "Diagnóstico y reparación de equipos, instalación y configuración de software y atención técnica a clientes.", xp: 60 },
-    { co: "PC Partner", role: "Soporte técnico informático · experiencia internacional", d: "Trabajo técnico en un entorno internacional: montaje, reparación y puesta a punto de equipos informáticos.", xp: 100 },
-    { co: "Institut Les Tourelles", role: "Soporte informático · inventariado", d: "Soporte informático en un centro educativo: resolución de incidencias y gestión del inventario de equipos con Excel.", xp: 100 },
+    { co: "Ocio Soluciones Informáticas", role: "Soporte técnico informático", d: "Reparación de equipos, soporte técnico presencial y remoto a clientes, y diagnóstico, reparación y reconexión de impresoras.", xp: 85 },
+    { co: "PC Partner", role: "Soporte técnico informático · experiencia internacional", place: "Rouen, Francia", d: "Trabajo técnico en entorno internacional: montaje, reparación y puesta a punto de equipos informáticos.", xp: 100 },
+    { co: "Institut Les Tourelles", role: "Soporte informático · inventariado", place: "Rouen, Francia", d: "Resolución de incidencias a usuarios, inventario y mantenimiento del rack del servidor en un centro educativo.", xp: 100 },
+  ];
+
+  const PROJECTS = [
+    {
+      id: "homelab-debian",
+      code: "PROJECT #01",
+      state: "● EN PRODUCCIÓN 24/7",
+      featured: true,
+      name: "Homelab Debian",
+      desc: "Servidor personal 24/7 administrado íntegramente por CLI con Docker Compose, endurecimiento defensivo, copias automatizadas e IA local en GPU.",
+      bullets: [
+        "29 contenedores activos: AdGuard Home, Caddy HTTPS, Vaultwarden, Syncthing, Obsidian LiveSync, Jellyfin, Immich y Ollama en GPU.",
+        "Seguridad defensiva: Suricata (IDS/IPS), Wazuh, fail2ban, ClamAV, AIDE, SSH con clave + TOTP, nftables y red privada Tailscale.",
+        "Operación reproducible: snapshots Btrfs + copias restic, documentación viva con ADRs y control de versiones en Git."
+      ],
+      tags: ["Debian", "Docker Compose", "Caddy", "AdGuard Home", "Vaultwarden", "Syncthing", "Suricata", "Wazuh", "fail2ban", "ClamAV", "AIDE", "SSH + TOTP", "nftables", "Tailscale", "Btrfs/restic", "Ollama"],
+      repo: "https://github.com/ak1ta4/homelab-debian-server"
+    },
+    {
+      id: "mado",
+      code: "PROJECT #02",
+      state: "● ACTIVO · RUST",
+      name: "Mado — Shell nativo para Windows 11",
+      desc: "Entorno de escritorio modular escrito en Rust (10 crates) para extender Windows 11 con control de ventanas, audio, lanzador rápido e IA local.",
+      bullets: [
+        "Notch OLED, GlazeWM embebido, control de audio nativo con CoreAudio, bandeja de sistema y lanzador instantáneo.",
+        "Integración directa con inferencia local (Tintero / llama-server) mediante Win32, COM y WebView2."
+      ],
+      tags: ["Rust", "10 crates", "Win32 / COM", "WebView2", "GlazeWM", "IA Local"],
+      repo: "https://github.com/ak1ta4/mado"
+    },
+    {
+      id: "ia-local",
+      code: "PROJECT #03",
+      state: "● ACTIVO · GPU",
+      name: "IA local y flujos con agentes",
+      desc: "Despliegue y optimización de modelos abiertos en GPU propia integrados con agentes de desarrollo y administración de sistemas.",
+      bullets: [
+        "Inferencia local en RTX 4070 / RTX 3050 con Qwen4, llama.cpp, Tintero y Ollama (cuantización, ajuste de contexto y gestión de VRAM).",
+        "Uso diario de flujos asistidos por IA y orquestación de agentes (Claude, Antigravity, OpenCode, T3 Code y Orca) aplicados a desarrollo y sistemas."
+      ],
+      tags: ["Qwen4", "llama.cpp", "Ollama", "Claude", "Antigravity", "OpenCode", "T3 Code", "Orca"],
+      repo: "https://github.com/ak1ta4/homelab-debian-server/tree/main/docs/07-ia-local"
+    }
   ];
 
   const TOOLS = [
-    { cat: "OSINT", type: "of", color: "#f03a65", items: [
-      ["theHarvester", "Recolecta correos, subdominios, hosts y nombres a partir de fuentes públicas (buscadores, DNS...)."],
-      ["Maltego", "Análisis de enlaces: relaciona personas, dominios, IPs y datos en grafos visuales."],
-      ["Recon-ng", "Framework de reconocimiento OSINT con módulos, al estilo de Metasploit."],
-      ["Sherlock", "Busca un nombre de usuario en cientos de redes sociales y servicios."],
-      ["SpiderFoot", "Automatiza la recogida OSINT sobre un objetivo: IPs, dominios, filtraciones..."],
-      ["Google Dorks", "Operadores de búsqueda avanzada de Google para encontrar información expuesta."],
-      ["whois / dnsrecon", "Consulta datos de registro de dominios y enumera registros DNS."],
+    { cat: "Sistemas & Redes", type: "base", color: "#ebe3f3", items: [
+      ["Linux Debian (CLI)", "Administración diaria de servidores y escritorio por terminal, servicios systemd y permisos."],
+      ["Windows 11 / Server", "Administración, resolución de incidencias, soporte remoto y entornos de dominio."],
+      ["Docker Compose", "Despliegue, redes aisladas y mantenimiento de stacks de contenedores (29 en producción)."],
+      ["TCP/IP & DNS/DHCP", "Direccionamiento, subredes, resolución DNS (AdGuard Home) y diagnóstico de conectividad."],
+      ["SSH (clave + TOTP)", "Acceso remoto endurecido con autenticación por clave pública y segundo factor TOTP."],
+      ["Samba / FTP / SFTP", "Servicios de transferencia y compartición de archivos en Linux y Windows."],
+      ["Postfix / Dovecot", "Configuración básica de servicios de correo SMTP/IMAP en laboratorio."],
+      ["Caddy & Tailscale", "Reverse proxy con HTTPS automático y malla privada WireGuard sin exponer puertos."],
+      ["Btrfs / restic & Git", "Snapshots de disco, copias de seguridad versionadas y control de cambios."],
     ] },
-    { cat: "Reconocimiento", type: "of", color: "#f03a65", items: [
-      ["nmap", "Escáner de red y puertos; identifica servicios, versiones y sistema operativo del objetivo."],
-      ["gobuster / ffuf", "Fuzzing por fuerza bruta de directorios, ficheros y subdominios."],
-      ["whatweb", "Identifica tecnologías, CMS y versiones de un sitio web."],
+    { cat: "Defensa & Hardening", type: "def", color: "#7f8ff2", items: [
+      ["Wireshark", "Captura e inspección detallada de tráfico de red para diagnóstico y análisis."],
+      ["Suricata (IDS/IPS)", "Motor de detección de intrusiones monitorizando tráfico en el homelab."],
+      ["Wazuh", "Monitorización de seguridad, alertas y revisión de eventos del servidor."],
+      ["fail2ban & nftables", "Bloqueo automático de fuerza bruta y filtrado de red por reglas."],
+      ["ClamAV & AIDE", "Escaneo antimalware y verificación de integridad de ficheros."],
     ] },
-    { cat: "Web", type: "of", color: "#f03a65", items: [
-      ["Burp Suite", "Proxy de interceptación web: analiza, modifica y ataca peticiones HTTP."],
-      ["sqlmap", "Detecta y explota inyecciones SQL de forma automatizada."],
-      ["curl", "Cliente HTTP de línea de comandos para probar y manipular peticiones."],
+    { cat: "Ofensivo & CTF", type: "of", color: "#f03a65", items: [
+      ["nmap", "Escaneo de puertos, descubrimiento de servicios, versiones y scripts NSE."],
+      ["gobuster / ffuf", "Fuzzing de directorios, ficheros, subdominios y parámetros web."],
+      ["Burp Suite", "Proxy de interceptación HTTP para analizar y probar aplicaciones web."],
+      ["Metasploit & sqlmap", "Explotación controlada y pruebas de inyección SQL en laboratorio."],
+      ["John / Hashcat / hydra", "Auditoría de contraseñas y cracking de hashes en entornos de práctica."],
+      ["linPEAS & GTFOBins", "Enumeración Linux y estudio de vectores de escalada de privilegios (CWE/OWASP)."],
     ] },
-    { cat: "Explotación & post", type: "of", color: "#f03a65", items: [
-      ["Metasploit", "Framework de explotación con exploits, payloads y módulos de post-explotación."],
-      ["netcat", "La 'navaja suiza' de red: conexiones TCP/UDP, shells y transferencia de datos."],
-      ["linPEAS", "Enumera el sistema Linux buscando vías de escalada de privilegios."],
-      ["GTFOBins", "Catálogo de binarios legítimos abusables para escalar privilegios o evadir restricciones."],
+    { cat: "Scripting & Desarrollo", type: "base", color: "#ebe3f3", items: [
+      ["Python", "Automatización, scripts de soporte y utilidades de laboratorio."],
+      ["Bash", "Scripting en Linux para tareas de administración y automatización."],
+      ["PowerShell", "Administración, diagnóstico de sistema y automatización en Windows 11."],
+      ["SQL & HTML/CSS/JS", "Consultas a bases de datos y desarrollo de interfaces web estáticas."],
+      ["Rust", "Desarrollo de sistemas nativos en Windows (proyecto propio Mado, 10 crates)."],
     ] },
-    { cat: "Active Directory", type: "of", color: "#f03a65", items: [
-      ["BloodHound", "Mapea relaciones y rutas de ataque dentro de un dominio Active Directory."],
-      ["CrackMapExec", "Automatiza el pentesting de redes Windows/AD: SMB, credenciales, ejecución remota."],
-      ["impacket", "Colección de scripts Python para protocolos de red y ataques a Windows/AD."],
-    ] },
-    { cat: "Cracking", type: "of", color: "#f03a65", items: [
-      ["hashcat", "Crackea hashes de contraseñas aprovechando la potencia de la GPU."],
-      ["John the Ripper", "Crackea contraseñas y hashes con diccionarios y reglas."],
-      ["hydra", "Fuerza bruta de credenciales contra servicios en red (SSH, FTP, HTTP...)."],
-    ] },
-    { cat: "Defensa & Forense", type: "def", color: "#7f8ff2", items: [
-      ["Wireshark", "Analizador de tráfico de red: captura e inspecciona paquetes en detalle."],
-      ["Suricata (IDS/IPS)", "Motor de detección y prevención de intrusiones que inspecciona el tráfico con reglas."],
-      ["Autopsy", "Plataforma de análisis forense digital sobre discos e imágenes."],
-      ["Volatility", "Análisis forense de memoria RAM para investigar procesos y malware."],
-    ] },
-    { cat: "Lenguajes", type: "base", color: "#ebe3f3", items: [
-      ["Python", "Automatización, scripting de exploits y desarrollo de herramientas propias."],
-      ["Bash", "Scripting en Linux para automatizar tareas y encadenar herramientas."],
-      ["PowerShell", "Automatización y administración en Windows; muy usado en entornos Active Directory."],
-      ["SQL", "Consultas a bases de datos; base para entender y explotar inyecciones."],
-    ] },
-    { cat: "Sistemas & Homelab", type: "base", color: "#ebe3f3", items: [
-      ["Linux", "Sistema base del día a día en pentesting y administración."],
-      ["Windows", "Administración y resolución de incidencias en entornos Windows."],
-      ["Debian Server (CLI, sin GUI)", "Gestión de servidores íntegramente por terminal, sin entorno gráfico."],
-      ["Docker", "Contenedores para desplegar y aislar servicios y laboratorios."],
-      ["Gestión de contenedores", "Despliegue, redes y mantenimiento de servicios en contenedores."],
-      ["Self-hosting / homelab", "Montaje y administración de servicios propios en un laboratorio casero."],
-      ["Git", "Control de versiones para código y proyectos."],
-    ] },
-    { cat: "IA", type: "base", color: "#ebe3f3", items: [
-      ["Claude", "Asistente de IA que uso como apoyo en análisis, aprendizaje y documentación."],
-      ["Claude Code", "Agente de IA en terminal para automatizar tareas técnicas y de desarrollo."],
-      ["ChatGPT", "Modelo de OpenAI para consultas, generación de código y apoyo en investigación."],
-      ["Gemini", "IA de Google para búsqueda asistida, análisis y generación de contenido."],
-      ["GitHub Copilot", "Autocompletado y sugerencias de código con IA integradas en el editor."],
+    { cat: "IA Local & Agentes", type: "base", color: "#ebe3f3", items: [
+      ["Qwen4 (local)", "Modelos abiertos ejecutados en GPU local con cuantización y ajuste de VRAM."],
+      ["llama.cpp / Tintero", "Servidores de inferencia local de alto rendimiento compatibles con API OpenAI."],
+      ["Ollama", "Despliegue ligero de modelos locales en GPU para automatizaciones del homelab."],
+      ["Claude & Antigravity", "Asistentes y agentes para análisis técnico, documentación y desarrollo."],
+      ["OpenCode", "Harness de agente en terminal conectado tanto a modelos cloud como locales."],
+      ["T3 Code & Orca", "Entornos de trabajo y orquestación multi-agente para coordinar proyectos, bots y flujos locales/remotos."],
     ] },
   ];
   const ALL_TOOLS = TOOLS.flatMap((g) => g.items.map(([name, desc]) => ({ name, desc, cat: g.cat, type: g.type, color: g.color })));
 
   const CERTS = [
-    { c: "Security+", team: "blue", track: "BLUE TEAM · BASE", name: "CompTIA Security+", org: "CompTIA",
-      d: "Base de la ciberseguridad: amenazas y vulnerabilidades, criptografía, arquitectura segura, gestión de identidades y respuesta a incidentes." },
-    { c: "eJPT", team: "red", track: "RED TEAM · INICIACIÓN", name: "eLearnSecurity Junior Penetration Tester", org: "INE Security",
-      d: "Pentesting práctico: reconocimiento, enumeración, explotación y post-explotación en un examen 100 % práctico." },
+    { c: "CCNA Intro", team: "blue", done: true, track: "REDES · CISCO", name: "Cisco CCNA: Introducción a las Redes", org: "Cisco Networking Academy",
+      d: "Fundamentos de redes, modelo OSI/TCP-IP, direccionamiento IPv4/IPv6, switching, routing básico y seguridad inicial de red." },
     { c: "AZ-900", team: "cloud", track: "CLOUD · FUNDAMENTOS", name: "Microsoft Azure Fundamentals", org: "Microsoft",
       d: "Fundamentos de la nube y de Azure: servicios principales, seguridad, identidad, gobernanza y modelo de costes." },
-    { c: "BTL1", team: "blue", track: "BLUE TEAM · SOC", name: "Blue Team Level 1", org: "Security Blue Team",
-      d: "Operaciones de SOC en la práctica: phishing, análisis de tráfico y logs, SIEM, forense digital y respuesta a incidentes." },
+    { c: "AI-900", team: "cloud", track: "IA · AZURE", name: "Microsoft Azure AI Fundamentals", org: "Microsoft",
+      d: "Conceptos clave de inteligencia artificial, machine learning, procesamiento de lenguaje natural e IA generativa en Azure." },
+    { c: "Hack4U", team: "red", track: "RED & BLUE TEAM", name: "Formación en Ciberseguridad Hack4U", org: "Hack4U",
+      d: "Formación práctica en Linux, personalización, introducción al hacking ético, enumeración web y escalada de privilegios." },
   ];
 
   const RES = [["Cursos", 1], ["Herramientas", 2], ["Vulnerabilidades", 6], ["Guías / HowTo", 1], ["Divulgación", 2]];
@@ -2502,10 +2524,58 @@
   });
   renderTools("all");
 
-  // certs — all currently in progress
+  const PROJ_TAG_INFO = {
+    "AdGuard Home": ["Servidor DNS local con bloqueo de anuncios, rastreadores y resolución interna del homelab.", "Red / DNS"],
+    "Vaultwarden": ["Gestor de contraseñas autoalojado compatible con Bitwarden bajo HTTPS privado.", "Self-hosting"],
+    "Syncthing": ["Sincronización P2P cifrada en tiempo real entre el servidor, el PC principal y otros dispositivos.", "Sincronización"],
+    "10 crates": ["Arquitectura modular de Mado dividida en 10 crates de Rust (audio, ventana, notch, lanzador, telemetría...).", "Arquitectura"],
+    "Win32 / COM": ["APIs nativas de Windows usadas en Rust para integrar audio CoreAudio, bandeja y control de ventanas.", "Windows Nativo"],
+    "WebView2": ["Motor ligero basado en Edge integrado en Mado para renderizar la interfaz del notch y paneles.", "UI Nativa"],
+    "GlazeWM": ["Gestor de ventanas en mosaico (tiling WM) para Windows embebido y coordinado desde Mado.", "Escritorio"],
+    "IA Local": ["Integración directa con servidores de inferencia local (Tintero / llama-server) para consultas y telemetría.", "IA Local"],
+  };
+  $("#projects").innerHTML = PROJECTS.map((p) => `
+    <article class="proj panel reveal ${p.featured ? "featured" : ""}" id="proj-${p.id}">
+      <div>
+        <div class="proj-head"><span class="proj-id">${p.code}</span><span class="proj-state">${p.state}</span></div>
+        <h3>${esc(p.name)}</h3>
+        <p class="desc">${esc(p.desc)}</p>
+        <ul class="proj-bullets">${p.bullets.map((b) => `<li>${esc(b)}</li>`).join("")}</ul>
+      </div>
+      <div class="proj-foot">
+        <div class="proj-tags">${p.tags.map((t) => `<button type="button" class="proj-tag" data-tag="${esc(t)}" aria-haspopup="dialog">${esc(t)}</button>`).join("")}</div>
+        <a class="proj-link" href="${p.repo}" target="_blank" rel="noopener">ver en github →</a>
+      </div>
+    </article>`).join("");
+  $("#projects").addEventListener("click", (e) => {
+    const btn = e.target.closest(".proj-tag"); if (!btn) return;
+    e.stopPropagation();
+    if (btn === tipSlot) { closeTip(); return; }
+    const tag = btn.dataset.tag;
+    const ql = tag.toLowerCase();
+    const match = ALL_TOOLS.find((x) => x.name.toLowerCase().includes(ql) || ql.includes(x.name.toLowerCase().split(" ")[0]));
+    const fallback = PROJ_TAG_INFO[tag];
+    const info = match
+      ? { name: match.name, desc: match.desc, cat: match.cat, type: match.type, color: match.color }
+      : { name: tag, desc: fallback ? fallback[0] : `Tecnología utilizada en este proyecto (${tag}).`, cat: fallback ? fallback[1] : "Proyecto", type: "base", color: "#f03a65" };
+    const [tl, tc] = TYPE[info.type] || ["BASE", "#ebe3f3"];
+    if (tipSlot) tipSlot.classList.remove("open");
+    tipSlot = btn; btn.classList.add("open"); btn.setAttribute("aria-expanded", "true");
+    tip.style.setProperty("--tc", info.color);
+    tip.innerHTML = `
+      <button class="tip-close" type="button" aria-label="Cerrar">✕</button>
+      <div class="tip-head"><span class="tip-type" style="background:${tc}">${tl}</span><span class="tip-cat">${esc(info.cat)}</span></div>
+      <h4>${esc(info.name)}</h4>
+      <p>${esc(info.desc)}</p>
+      <div class="tip-foot"><span>ESC para cerrar</span></div>`;
+    placeTip(btn);
+    tip.classList.add("show");
+  });
+
+  // certs
   $("#certs").innerHTML = CERTS.map((c) => `
-    <article class="cert ${c.team} reveal" id="cert-${slug(c.c)}">
-      <span class="status"><i class="dot"></i>EN PROCESO</span>
+    <article class="cert ${c.team} ${c.done ? "done" : ""} reveal" id="cert-${slug(c.c)}">
+      <span class="status"><i class="dot"></i>${c.done ? "OBTENIDA" : "EN CURSO"}</span>
       <div class="cert-code">${c.c}</div>
       <div class="rank">${c.track}</div>
       <h3>${c.name}</h3>
@@ -2774,60 +2844,60 @@
     } else requestAnimationFrame(draw);
   })();
 
-  /* ---------------- HUD CANVAS (speed lines · rings · network) ---------------- */
-  (function hud() {
-    const cv = $("#synth"), ctx = cv.getContext("2d");
-    let w, h, dpr, visible = true, mx = -999, my = -999, nodes = [], rays = [], cx = 0, cy = 0, k = 1;
-    function center() {
-      const z = zoomK(), av = $(".hero-avatar .frame").getBoundingClientRect(), hr = cv.getBoundingClientRect();
-      cx = (av.left - hr.left + av.width / 2) / z; cy = (av.top - hr.top + av.height / 2) / z; k = av.width / 196;
-    }
+  /* ---------------- DOT-MATRIX HALFTONE CANVAS (estilo Delos) ---------------- */
+  (function dotMatrixHero() {
+    const cv = $("#synth");
+    if (!cv) return;
+    const ctx = cv.getContext("2d");
+    let w = 0, h = 0, dpr = 1, visible = true, mx = -999, my = -999;
     function resize() {
       dpr = Math.min(devicePixelRatio || 1, 2);
-      w = cv.clientWidth; h = cv.clientHeight;
-      cv.width = w * dpr; cv.height = h * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      center();
-      const n = Math.min(90, Math.round(w * h / 15000));
-      nodes = Array.from({ length: n }, () => ({
-        x: Math.random() * w, y: Math.random() * h, vx: (Math.random() - .5) * .35, vy: (Math.random() - .5) * .35,
-        r: Math.random() * 1.6 + .8, c: Math.random() < .22 ? "240,58,101" : "236,228,244",
-      }));
-      rays = Array.from({ length: 90 }, () => ({ a: Math.random() * Math.PI * 2, wd: Math.random() * .012 + .002, ph: Math.random() * 6 }));
+      w = cv.clientWidth || innerWidth;
+      h = cv.clientHeight || innerHeight;
+      cv.width = w * dpr;
+      cv.height = h * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     }
-    resize(); addEventListener("resize", resize);
-    setTimeout(center, 1600); // after intro animation settles
-    cv.parentElement.addEventListener("mousemove", (e) => { const r = cv.getBoundingClientRect(), z = zoomK(); mx = (e.clientX - r.left) / z; my = (e.clientY - r.top) / z; });
+    resize();
+    addEventListener("resize", resize);
+    cv.parentElement.addEventListener("mousemove", (e) => {
+      const r = cv.getBoundingClientRect(), z = zoomK();
+      mx = (e.clientX - r.left) / z; my = (e.clientY - r.top) / z;
+    });
     cv.parentElement.addEventListener("mouseleave", () => { mx = my = -999; });
     new IntersectionObserver(([en]) => { visible = en.isIntersecting; }).observe(cv);
 
-    function draw(t) {
+    let phase = 0;
+    function draw() {
       if (!reduced) requestAnimationFrame(draw);
       if (!visible) return;
       ctx.clearRect(0, 0, w, h);
-      const R = Math.max(w, h) * 1.2;
-
-      // network nodes
-      for (const n of nodes) {
-        n.x += n.vx; n.y += n.vy;
-        if (n.x < -10) n.x = w + 10; if (n.x > w + 10) n.x = -10;
-        if (n.y < -10) n.y = h + 10; if (n.y > h + 10) n.y = -10;
-      }
-      ctx.lineWidth = 1;
-      for (let i = 0; i < nodes.length; i++) {
-        const a = nodes[i];
-        for (let j = i + 1; j < nodes.length; j++) {
-          const b = nodes[j], dx = a.x - b.x, dy = a.y - b.y, d = dx * dx + dy * dy;
-          if (d < 14400) { ctx.strokeStyle = `rgba(236,228,244,${(1 - Math.sqrt(d) / 120) * .13})`; ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke(); }
+      const step = w < 640 ? 14 : 13;
+      const cx = w * 0.5, cy = h * 0.52;
+      const rx = w * 0.46, ry = h * 0.44;
+      for (let y = step; y < h - step; y += step) {
+        for (let x = step; x < w - step; x += step) {
+          const nx = (x - cx) / rx, ny = (y - cy) / ry;
+          const dist = Math.sqrt(nx * nx + ny * ny);
+          if (dist > 1.15) continue;
+          const ridge = Math.sin(nx * 4.2 + phase) * Math.cos(ny * 3.6 - phase * 0.7) * 0.5 + 0.5;
+          const arch = Math.max(0, 1 - Math.abs(dist - 0.62) * 1.9) * 0.45;
+          let inten = Math.max(0, (1 - dist * 0.85) * 0.52 + ridge * 0.32 + arch);
+          const md = Math.hypot(x - mx, y - my);
+          const boost = md < 140 ? (1 - md / 140) * 0.65 : 0;
+          inten += boost;
+          if (inten < 0.22) continue;
+          const size = Math.min(4.2, 1.1 + inten * 2.5);
+          const isAccent = boost > 0.14 || (ridge > 0.86 && inten > 0.72);
+          ctx.fillStyle = isAccent
+            ? `rgba(240, 58, 101, ${Math.min(0.92, inten * 0.85)})`
+            : `rgba(244, 240, 248, ${Math.min(0.68, inten * 0.52)})`;
+          ctx.fillRect(x - size / 2, y - size / 2, size, size);
         }
-        const mdx = a.x - mx, mdy = a.y - my, md = Math.sqrt(mdx * mdx + mdy * mdy);
-        if (md < 170) { ctx.strokeStyle = `rgba(240,58,101,${(1 - md / 170) * .7})`; ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(mx, my); ctx.stroke(); }
-        ctx.fillStyle = `rgba(${a.c},.6)`; ctx.beginPath(); ctx.arc(a.x, a.y, a.r, 0, Math.PI * 2); ctx.fill();
       }
-      if (mx > 0) {
-        ctx.strokeStyle = "rgba(240,58,101,.8)"; ctx.beginPath(); ctx.arc(mx, my, 6 + Math.sin(t / 200) * 2, 0, Math.PI * 2); ctx.stroke();
-      }
+      phase += 0.012;
     }
-    requestAnimationFrame(draw);
+    draw();
   })();
 
   /* ---------------- TYPEWRITER ---------------- */
@@ -2850,33 +2920,85 @@
     })();
   }
 
+  /* ---------------- AVATAR DOT-MATRIX ---------------- */
+  function initAvatarMatrix() {
+    const canvas = $("#avatar-matrix");
+    if (!canvas) return;
+    const ctx = canvas.getContext("2d");
+    let w = 0, h = 0, dpr = 1, mx = -999, my = -999;
+    const resize = () => {
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      w = canvas.clientWidth || 280;
+      h = canvas.clientHeight || 280;
+      canvas.width = w * dpr;
+      canvas.height = h * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    };
+    resize();
+    addEventListener("resize", resize);
+    canvas.parentElement.addEventListener("mousemove", (e) => {
+      const r = canvas.getBoundingClientRect();
+      mx = e.clientX - r.left; my = e.clientY - r.top;
+    });
+    canvas.parentElement.addEventListener("mouseleave", () => { mx = -999; my = -999; });
+    let t = 0;
+    const draw = () => {
+      ctx.clearRect(0, 0, w, h);
+      const step = 10, cx = w * 0.5, cy = h * 0.5;
+      for (let y = 8; y < h - 8; y += step) {
+        for (let x = 8; x < w - 8; x += step) {
+          const dx = (x - cx) / (w * 0.48), dy = (y - cy) / (h * 0.48);
+          const dist = Math.sqrt(dx * dx + dy * dy);
+          if (dist > 1.05) continue;
+          const wave = Math.sin(x * 0.045 + t) * Math.cos(y * 0.045 - t * 0.8);
+          let inten = Math.max(0, (1 - dist) * 0.78 + wave * 0.22);
+          const md = Math.hypot(x - mx, y - my);
+          const boost = md < 75 ? (1 - md / 75) * 0.6 : 0;
+          inten += boost;
+          if (inten < 0.16) continue;
+          const r = 1 + Math.min(1.2, inten) * 2;
+          const hot = boost > 0.12 || ((x + y) % 11 === 0 && inten > 0.52);
+          ctx.fillStyle = hot
+            ? `rgba(240, 58, 101, ${Math.min(0.95, inten)})`
+            : `rgba(235, 227, 243, ${Math.min(0.6, inten * 0.55)})`;
+          ctx.fillRect(x - r / 2, y - r / 2, r, r);
+        }
+      }
+      if (!reduced) { t += 0.018; requestAnimationFrame(draw); }
+    };
+    draw();
+  }
+
   /* ---------------- SCROLL ANIMS ---------------- */
   function scrollAnims() {
     // counters
     $$("[data-count]").forEach((el) => {
       const n = +el.dataset.count;
       if (reduced || !window.gsap) { el.textContent = n; return; }
-      const o = { v: 0 }; gsap.to(o, { v: n, duration: 1.6, delay: .3, ease: "power2.out", onUpdate: () => (el.textContent = Math.round(o.v)) });
+      const o = { v: 0 }; gsap.to(o, { v: n, duration: 1.4, delay: .2, ease: "power2.out", onUpdate: () => (el.textContent = Math.round(o.v)) });
     });
     // bars
     const barIO = new IntersectionObserver((ens) => ens.forEach((en) => {
       if (en.isIntersecting) { en.target.style.width = en.target.dataset.w + "%"; barIO.unobserve(en.target); }
-    }), { threshold: .5 });
+    }), { threshold: .25 });
     $$(".bar i[data-w]").forEach((b) => barIO.observe(b));
 
-    if (!window.gsap || !window.ScrollTrigger || reduced) return;
-    gsap.registerPlugin(ScrollTrigger);
-    $$(".reveal").forEach((el) => gsap.from(el, {
-      opacity: 0, y: 40, duration: .8, ease: "power3.out",
-      scrollTrigger: { trigger: el, start: "top 88%", once: true },
-    }));
-    gsap.utils.toArray(".sec-head h2").forEach((h) => gsap.from(h, {
-      clipPath: "inset(0 100% 0 0)", duration: .9, ease: "steps(14)", clearProps: "clipPath",
-      scrollTrigger: { trigger: h, start: "top 90%", once: true },
-    }));
-    gsap.to(".side-jp", { yPercent: -40, ease: "none", scrollTrigger: { trigger: ".hero", start: "top top", end: "bottom top", scrub: true, invalidateOnRefresh: true } });
-    // parallax sutil del héroe, sin atenuar la opacidad (evita que se quede oscurecido al saltar entre secciones)
-    gsap.to(".hero-inner", { yPercent: -8, ease: "none", scrollTrigger: { trigger: ".hero", start: "top top", end: "bottom top", scrub: true, invalidateOnRefresh: true } });
+    if (reduced) return;
+    // reveal seguro con IntersectionObserver + GSAP (nunca deja elementos ocultos al saltar por anclas)
+    const revIO = new IntersectionObserver((ens) => ens.forEach((en) => {
+      if (!en.isIntersecting) return;
+      revIO.unobserve(en.target);
+      if (window.gsap) {
+        gsap.fromTo(en.target, { opacity: 0, y: 22 }, { opacity: 1, y: 0, duration: .55, ease: "power2.out", clearProps: "transform,opacity" });
+      }
+    }), { threshold: .05, rootMargin: "0px 0px -30px 0px" });
+    $$(".reveal").forEach((el) => revIO.observe(el));
+
+    if (window.gsap && window.ScrollTrigger) {
+      gsap.registerPlugin(ScrollTrigger);
+      gsap.to(".side-jp", { yPercent: -30, ease: "none", scrollTrigger: { trigger: ".hero", start: "top top", end: "bottom top", scrub: true, invalidateOnRefresh: true } });
+      ScrollTrigger.refresh();
+    }
   }
 
   // active nav · breadcrumb · scroll progress
@@ -2905,9 +3027,9 @@
   const out = $("#term-out"), inp = $("#term-input"), PROMPT = `<span class="p">akit4@hq:~$</span> `;
   const hist = []; let hi = 0, busy = false;
   const print = (html) => { out.insertAdjacentHTML("beforeend", html + "\n"); out.scrollTop = out.scrollHeight; };
-  const SECTIONS = ["inicio", "formacion", "idiomas", "experiencia", "certificaciones", "perfiles", "herramientas", "writeups"];
-  const BIO = "Técnico en Telecomunicaciones, muy centrado en la ciberseguridad. Me gusta atacar y defender a partes iguales: resolver máquinas de DockerLabs y CTFs, y entender cómo se protege lo que rompo. Además me manejo muy bien con la IA como herramienta de trabajo —Claude, Claude Code— y la considero una aliada potente y muy útil en el día a día. Mi meta es sacarme la titulación de Ciberseguridad e ir sumando certificaciones de Red y Blue Team.";
-  const WHOAMI = `<span class="c">akit4</span> — Técnico en Telecomunicaciones · Ciberseguridad Red &amp; Blue Team`;
+  const SECTIONS = ["inicio", "formacion", "idiomas", "experiencia", "proyectos", "certificaciones", "perfiles", "herramientas", "writeups"];
+  const BIO = "Adrián Sepúlveda Ramos — Estudiante de 2.º de ASIR y Técnico en Telecomunicaciones, enfocado en sistemas Linux/Windows, redes y ciberseguridad defensiva. Mantengo un homelab Debian en producción (29 contenedores, Suricata, Wazuh, Tailscale), desarrollo Mado en Rust para Windows 11, documento 18 máquinas de DockerLabs y trabajo a diario con IA local en GPU (Qwen4, llama.cpp, Ollama) y agentes (Claude, Antigravity, OpenCode, T3 Code, Orca).";
+  const WHOAMI = `<span class="c">Adrián Sepúlveda Ramos</span> (akit4) — 2.º ASIR · Sistemas, Redes, Ciberseguridad &amp; IA Local`;
   const CMDS = {
     help: () => print(`<span class="y">Comandos disponibles</span>
   <span class="c">whoami</span>          quién soy
@@ -2917,6 +3039,7 @@
   <span class="c">writeups</span>        máquinas resueltas
   <span class="c">open</span> &lt;máquina&gt;  abrir un writeup (ej: open flynn)
   <span class="c">certs</span>           hoja de ruta de certificaciones
+  <span class="c">projects</span>        proyectos destacados
   <span class="c">tool</span> &lt;nombre&gt;   qué es una herramienta (ej: tool nmap)
   <span class="c">social</span>          enlaces
   <span class="c">crt</span>             alternar scanlines
@@ -2940,8 +3063,10 @@
       print(`Abriendo writeup de <span class="c">${esc(w.name)}</span>…`);
       openWU(w.slug);
     },
-    certs: () => print(`<span class="y">Certificaciones en proceso</span>\n` +
-      CERTS.map((c) => `  <span class="p">●</span> ${c.c.padEnd(10)}<span class="m">${c.org} · ${c.track.toLowerCase()}</span>`).join("\n")),
+    certs: () => print(`<span class="y">Certificaciones</span>\n` +
+      CERTS.map((c) => `  <span class="p">${c.done ? "✔" : "●"}</span> ${c.c.padEnd(11)}<span class="m">${c.org} · ${c.done ? "obtenida" : "en curso"}</span>`).join("\n")),
+    projects: () => print(`<span class="y">Proyectos destacados</span>\n` +
+      PROJECTS.map((p) => `  <span class="c">${esc(p.name)}</span> — <span class="m">${esc(p.desc)}</span>`).join("\n")),
     tool: (a) => {
       const q = (a || "").toLowerCase();
       const t = ALL_TOOLS.find((x) => x.name.toLowerCase() === q) || ALL_TOOLS.find((x) => q && x.name.toLowerCase().includes(q));
@@ -3070,9 +3195,12 @@ HackTheBox  @akit4`),
     consoleIntro();
     scrollAnims();
     if (window.gsap && !reduced) {
-      gsap.from(".hero .eyebrow, .hero .glitch, .hero .jp, .hero .tagline, .hero .hero-cta", { opacity: 0, y: 24, duration: .7, stagger: .09, ease: "power3.out", delay: .15 });
-      gsap.from(".hero-avatar", { opacity: 0, scale: .9, duration: .8, ease: "power3.out" });
-      gsap.from(".stat", { opacity: 0, y: 20, duration: .5, stagger: .08, delay: .4 });
+      gsap.fromTo(".hero .eyebrow, .hero .glitch, .hero .jp, .hero .tagline, .hero .hero-cta",
+        { opacity: 0, y: 20 },
+        { opacity: 1, y: 0, duration: .65, stagger: .08, ease: "power3.out", delay: .1, clearProps: "transform,opacity" });
+      gsap.fromTo(".stat",
+        { opacity: 0, y: 16 },
+        { opacity: 1, y: 0, duration: .45, stagger: .07, delay: .3, clearProps: "transform,opacity" });
     }
     openFromHash();
   });
