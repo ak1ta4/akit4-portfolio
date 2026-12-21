@@ -2796,19 +2796,19 @@
   setCrt(crtPref === "1");
   crtBtn.addEventListener("click", () => setCrt(document.body.classList.contains("no-crt")));
 
-  /* ---------------- MATRIX RAIN (fondo global) ---------------- */
+  /* ---------------- MATRIX RAIN (fondo global optimizado) ---------------- */
   (function matrix() {
     const cv = document.createElement("canvas");
     cv.id = "matrix"; cv.setAttribute("aria-hidden", "true");
     document.body.prepend(cv);
     const ctx = cv.getContext("2d");
     const CHARS = "アカサタナハマヤラワイキシチニヒミリヰウクスツヌフムユルエケセテネヘメレヱオコソトノホモヨロヲ0123456789:/\\$#*+<>".split("");
-    let w, h, dpr, cols, drops, fs, visible = true;
+    let w, h, cols, drops, fs, visible = true;
     function resize() {
-      dpr = Math.min(devicePixelRatio || 1, 2);
       w = innerWidth; h = innerHeight;
-      cv.width = w * dpr; cv.height = h * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      fs = w < 600 ? 13 : 16;
+      // dpr=1 en el canvas de fondo: 4x menos píxeles en 2K/4K sin pérdida visual apreciable
+      cv.width = w; cv.height = h;
+      fs = w < 600 ? 18 : 24;
       cols = Math.ceil(w / fs);
       drops = Array.from({ length: cols }, () => Math.random() * -40);
       ctx.clearRect(0, 0, w, h);
@@ -2819,29 +2819,25 @@
     let last = 0, frame = 0;
     function draw(t) {
       requestAnimationFrame(draw);
-      if (!visible || document.body.classList.contains("no-matrix")) return;
-      if (t - last < 55) return; last = t; // ~18 fps, suficiente y ligero
-      // estela: desvanece hacia transparente (deja ver la rejilla y el negro del fondo)
+      if (!visible || document.body.classList.contains("no-matrix") || document.body.classList.contains("booting")) return;
+      if (t - last < 72) return; last = t; // ~14 fps, fluido y muy ligero
       ctx.globalCompositeOperation = "destination-out";
-      ctx.fillStyle = "rgba(0, 0, 0, .085)";
+      ctx.fillStyle = "rgba(0, 0, 0, .1)";
       ctx.fillRect(0, 0, w, h);
-      if (++frame % 180 === 0) { ctx.fillStyle = "rgba(0, 0, 0, .5)"; ctx.fillRect(0, 0, w, h); } // limpia restos sin redondear
+      if (++frame % 140 === 0) { ctx.fillStyle = "rgba(0, 0, 0, .5)"; ctx.fillRect(0, 0, w, h); }
       ctx.globalCompositeOperation = "source-over";
       ctx.font = fs + "px 'IBM Plex Mono', monospace";
       for (let i = 0; i < cols; i++) {
         const ch = CHARS[(Math.random() * CHARS.length) | 0];
         const x = i * fs, y = drops[i] * fs;
-        ctx.fillStyle = "rgba(255, 36, 71, .75)";            // cuerpo rojo
+        ctx.fillStyle = "rgba(255, 36, 71, .72)";
         ctx.fillText(ch, x, y);
-        if (Math.random() < .5) { ctx.fillStyle = "rgba(255, 220, 228, .9)"; ctx.fillText(ch, x, y); } // cabeza clara
+        if (Math.random() < .45) { ctx.fillStyle = "rgba(255, 220, 228, .88)"; ctx.fillText(ch, x, y); }
         if (y > h && Math.random() > .975) drops[i] = Math.random() * -20;
-        drops[i] += 0.5;
+        drops[i] += 0.55;
       }
     }
-    if (reduced) { // una sola pasada estática
-      ctx.font = fs + "px 'IBM Plex Mono', monospace"; ctx.fillStyle = "rgba(255,36,71,.3)";
-      for (let i = 0; i < cols; i++) ctx.fillText(CHARS[(Math.random() * CHARS.length) | 0], i * fs, (Math.random() * h));
-    } else requestAnimationFrame(draw);
+    requestAnimationFrame(draw);
   })();
 
   /* ---------------- DOT-MATRIX HALFTONE CANVAS (estilo Delos) ---------------- */
@@ -2984,21 +2980,15 @@
     $$(".bar i[data-w]").forEach((b) => barIO.observe(b));
 
     if (reduced) return;
-    // reveal seguro con IntersectionObserver + GSAP (nunca deja elementos ocultos al saltar por anclas)
+    // reveal seguro con IntersectionObserver + GSAP (sin ScrollTrigger scrub pesado)
     const revIO = new IntersectionObserver((ens) => ens.forEach((en) => {
       if (!en.isIntersecting) return;
       revIO.unobserve(en.target);
       if (window.gsap) {
-        gsap.fromTo(en.target, { opacity: 0, y: 22 }, { opacity: 1, y: 0, duration: .55, ease: "power2.out", clearProps: "transform,opacity" });
+        gsap.fromTo(en.target, { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: .45, ease: "power2.out", clearProps: "transform,opacity" });
       }
-    }), { threshold: .05, rootMargin: "0px 0px -30px 0px" });
+    }), { threshold: .05, rootMargin: "0px 0px -20px 0px" });
     $$(".reveal").forEach((el) => revIO.observe(el));
-
-    if (window.gsap && window.ScrollTrigger) {
-      gsap.registerPlugin(ScrollTrigger);
-      gsap.to(".side-jp", { yPercent: -30, ease: "none", scrollTrigger: { trigger: ".hero", start: "top top", end: "bottom top", scrub: true, invalidateOnRefresh: true } });
-      ScrollTrigger.refresh();
-    }
   }
 
   // active nav · breadcrumb · scroll progress
@@ -3182,10 +3172,10 @@ HackTheBox  @akit4`),
     ];
     let i = 0;
     const id = setInterval(() => {
-      log.innerHTML += lines[i] + "\n";
+      log.insertAdjacentHTML("beforeend", lines[i] + "\n");
       fill.style.width = ((i + 1) / lines.length * 100) + "%";
-      if (++i >= lines.length) { clearInterval(id); setTimeout(finish, 650); }
-    }, 230);
+      if (++i >= lines.length) { clearInterval(id); setTimeout(finish, 260); }
+    }, 105);
     $("#boot-skip").addEventListener("click", () => { clearInterval(id); finish(); });
     addEventListener("keydown", function k(e) { if (e.key === "Escape" || e.key === "Enter") { clearInterval(id); finish(); removeEventListener("keydown", k); } });
   }
